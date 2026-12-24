@@ -1,0 +1,15 @@
+# Direct dependencies for the classical ML pipeline and web application.
+numpy<3
+pandas<3.1
+scikit-learn==1.8.0
+matplotlib<4
+seaborn<1
+lime==0.2.0.1
+fastapi<1
+uvicorn<1
+streamlit<2
+requests<3
+
+# Tests and API test client.
+pytest<10
+httpx<1
