@@ -17,6 +17,7 @@ class Indicator(BaseModel):
 class Prediction(BaseModel):
     label: Literal["safe", "spam", "scam"]
     confidence: float = Field(ge=0, le=1)
+    probabilities: dict[str, float]
     uncertain: bool
     scenario: str | None = None
     indicators: list[Indicator] = Field(default_factory=list)
@@ -27,3 +28,15 @@ class Prediction(BaseModel):
 class Health(BaseModel):
     ready: bool
     model_version: str | None = None
+
+
+class Contribution(BaseModel):
+    fragment: str
+    weight: float
+
+
+class Explanation(BaseModel):
+    label: Literal["safe", "spam", "scam"]
+    contributions: list[Contribution]
+    elapsed_ms: float
+    model_version: str
