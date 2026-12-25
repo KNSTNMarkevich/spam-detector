@@ -1,5 +1,6 @@
 # Direct dependencies for the classical ML pipeline and web application.
 numpy<3
+scipy<2
 pandas<3.1
 pyarrow<27
 scikit-learn==1.8.0

@@ -1,6 +1,7 @@
 """Local inference service. Load a trusted model once at startup."""
 
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -12,7 +13,10 @@ import joblib
 from src.spam_detector.contracts import Health, Prediction, PredictionRequest
 
 
-MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "baseline-v1.joblib"
+MODEL_VERSION = os.getenv("SPAM_MODEL", "baseline-v1")
+if MODEL_VERSION not in {"baseline-v1", "ensemble-v1"}:
+    raise ValueError("SPAM_MODEL must be baseline-v1 or ensemble-v1")
+MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / f"{MODEL_VERSION}.joblib"
 
 
 @asynccontextmanager
