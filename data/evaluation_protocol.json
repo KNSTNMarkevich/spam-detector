@@ -1,0 +1,54 @@
+{
+  "version": "v3",
+  "seed": 42,
+  "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "models": [
+    "baseline-v1",
+    "ensemble-v1",
+    "ensemble-v2",
+    "linear-svm",
+    "minilm",
+    "minilm-finetuned"
+  ],
+  "primary": "ensemble-v2",
+  "baseline": "baseline-v1",
+  "threshold": 0.6,
+  "classes": [
+    "safe",
+    "spam",
+    "scam"
+  ],
+  "evaluation": "test, all rows before abstention, macro P/R/F1 and accuracy",
+  "expected_rows": 6552,
+  "external_control": "reserved.parquet status=external, separate",
+  "scenario_mapping": {
+    "bank_account": "Банк",
+    "bank_security": "Банк",
+    "safe_account": "Банк",
+    "delivery": "Доставка",
+    "family_impersonation": "Подмена знакомого",
+    "fake_acquaintance": "Подмена знакомого",
+    "fake_friend": "Подмена знакомого",
+    "relatives": "Подмена знакомого",
+    "job_task": "Вакансия",
+    "job": "Вакансия",
+    "investment": "Инвестиции",
+    "investment_crypto": "Инвестиции"
+  },
+  "sha256": {
+    "data/processed/reviewed.parquet": "8f7fa574cc074fae621317299938c8c10621e92640461cf6b6da2c61493d63ac",
+    "models/baseline-v1.joblib": "ee94836aecf182fa6be95ab220d0ede63f220fbdba440e65e3ab8b59bd7dfbe1",
+    "models/ensemble-v1.joblib": "bcf98e1b396ce10b2fec247f2619c5804b707a8fe8b37283eb7e8680feae2594",
+    "models/ensemble-v2.joblib": "e7bbabf6e8282a23817bd8253c642b7748b145f5320e6a0123d131fb87cebaa2",
+    "models/minilm/finetuned-v1.pt": "2ed3676f69ba255355b8da88d492eb8232ba945873b223408abf55114c02dd6d",
+    "models/minilm/model.safetensors": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+    "models/minilm/model_quint8_avx2.onnx": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+    "models/minilm/tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+    "models/minilm/config.json": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+    "src/spam_detector/rules.py": "98fcb03bd581ce323840cfc994ee9cec2fe31a30726647b4358b78e848f7d5bf",
+    "src/spam_detector/api.py": "e4b378bd23b1e47dfa51f9816f959eaff0be18d55f28c1f851561f83995e6c84",
+    "src/spam_detector/text.py": "f709d77c82097c15f29935b8bddbe9cfda5924f2597b2e5f3fe0c44d2a0d0fc5",
+    "src/spam_detector/ensemble.py": "0bcf6e199d42c1a41fb18e1307a67c2781c1a2b42f2a9ab56105f05b7783e182",
+    "scripts/final_test.py": "935a6f780708aeb08a48dfe9161c166f893f9d3941f25bc09149f1d4e77a7e64"
+  }
+}
