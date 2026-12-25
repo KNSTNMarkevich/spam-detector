@@ -49,6 +49,6 @@
     "src/spam_detector/api.py": "e4b378bd23b1e47dfa51f9816f959eaff0be18d55f28c1f851561f83995e6c84",
     "src/spam_detector/text.py": "f709d77c82097c15f29935b8bddbe9cfda5924f2597b2e5f3fe0c44d2a0d0fc5",
     "src/spam_detector/ensemble.py": "0bcf6e199d42c1a41fb18e1307a67c2781c1a2b42f2a9ab56105f05b7783e182",
-    "scripts/final_test.py": "935a6f780708aeb08a48dfe9161c166f893f9d3941f25bc09149f1d4e77a7e64"
+    "scripts/final_test.py": "6e4d8ea85f0801ed0e261406964131658fae5e31401322fdae7e088d84b2e69d"
   }
 }

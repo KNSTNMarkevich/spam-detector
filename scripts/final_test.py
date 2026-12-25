@@ -61,6 +61,8 @@ def save_results(name, frame, predicted):
     for language in ("all", "ru", "en"):
         mask = frame.language.eq(language) if language != "all" else np.ones(len(frame), bool)
         actual = frame.loc[mask, "label"]
+        if actual.empty:
+            continue
         report = metrics(actual, predicted[mask])
         report["safe_false_alarms"] = int(((actual == "safe") & (predicted[mask] != "safe")).sum())
         result[language] = report
@@ -95,9 +97,12 @@ def run_cpu():
         raise ValueError("Unexpected validation or test overlap")
     with threadpool_limits(limits=1):
         for name in NAMES[:-2]:
+            if (FINAL / f"{name}.json").exists():
+                continue
             predict = load_predictor(name, frame)
             save_results(name, test, predict(test.model_text))
-        evaluate_application(test, joblib.load(TARGET.with_name("ensemble-v2.joblib")))
+        if not (FINAL / "external.json").exists():
+            evaluate_application(test, joblib.load(TARGET.with_name("ensemble-v2.joblib")))
         predict = load_predictor("minilm", frame)
         predictions = []
         for offset in range(0, len(test), CHUNK_SIZE):
