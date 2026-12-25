@@ -1,11 +1,14 @@
 # Direct dependencies for the classical ML pipeline and web application.
 numpy<3
 pandas<3.1
+pyarrow<27
 scikit-learn==1.8.0
 matplotlib<4
 seaborn<1
 lime==0.2.0.1
 fastapi<1
+pydantic<3
+joblib<2
 uvicorn<1
 streamlit<2
 requests<3
