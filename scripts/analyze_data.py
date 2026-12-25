@@ -2,10 +2,11 @@
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import pandas as pd
 
 from scripts.prepare_data import CLASSES, OUT, PROCESSED
+from scripts.figure_style import figure, save_figure
 from src.spam_detector.text import EMAIL, URL
 
 
@@ -24,7 +25,7 @@ def describe(train: pd.DataFrame) -> pd.DataFrame:
 
 
 def plot(train: pd.DataFrame) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.2), layout="constrained")
+    fig, axes = figure(95, columns=2)
     colors = ["#285978", "#99610b", "#903b3b"]
     for language, ax in zip(["ru", "en"], axes):
         subset = train[train.language.eq(language)]
@@ -34,11 +35,12 @@ def plot(train: pd.DataFrame) -> None:
         for box, color in zip(boxes["boxes"], colors):
             box.set_facecolor(color)
         ax.set_title("Русский" if language == "ru" else "Английский")
-        ax.set_ylabel("Символов в сообщении")
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5, integer=True, prune="both"))
+        if language == "ru":
+            ax.set_ylabel("Длина, символов")
         ax.grid(axis="y", alpha=0.25)
         ax.set_axisbelow(True)
-    fig.savefig(OUT / "train_lengths.png", dpi=250)
-    plt.close(fig)
+    save_figure(fig, OUT / "train_lengths.png")
 
 
 def main() -> None:

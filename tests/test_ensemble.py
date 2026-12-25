@@ -24,5 +24,11 @@ def test_pipeline_returns_mean_probabilities():
     expected = np.mean([model.predict_proba(features) for model in voters.values()], axis=0)
     np.testing.assert_allclose(pipeline.predict_proba(texts), expected)
     np.testing.assert_array_equal(pipeline.predict(texts), voting.classes_[expected.argmax(axis=1)])
+    weighted = SoftVoting(voters, weights=(4, 1)).fit(features, labels)
+    expected_weighted = (4 * voters["logistic"].predict_proba(features)
+                         + voters["bayes"].predict_proba(features)) / 5
+    np.testing.assert_allclose(weighted.predict_proba(features), expected_weighted)
+    with pytest.raises(ValueError, match="Invalid voting weights"):
+        SoftVoting(voters, weights=(0, 0)).fit(features, labels)
     with pytest.raises(ValueError, match="Class order"):
         SoftVoting(voters).fit(features, ["safe", "spam", "spam"])

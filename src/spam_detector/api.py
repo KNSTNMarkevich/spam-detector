@@ -14,8 +14,8 @@ from src.spam_detector.contracts import Health, Prediction, PredictionRequest
 
 
 MODEL_VERSION = os.getenv("SPAM_MODEL", "baseline-v1")
-if MODEL_VERSION not in {"baseline-v1", "ensemble-v1"}:
-    raise ValueError("SPAM_MODEL must be baseline-v1 or ensemble-v1")
+if MODEL_VERSION not in {"baseline-v1", "ensemble-v1", "ensemble-v2"}:
+    raise ValueError("SPAM_MODEL must be baseline-v1, ensemble-v1 or ensemble-v2")
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / f"{MODEL_VERSION}.joblib"
 
 

@@ -6,11 +6,17 @@ from sklearn.utils.validation import check_is_fitted
 
 
 class SoftVoting(ClassifierMixin, BaseEstimator):
-    def __init__(self, models):
+    def __init__(self, models, weights=None):
         self.models = models
+        self.weights = weights
 
     def fit(self, features, labels):
         """Bind fitted voters to a common feature space and class order."""
+        if self.weights is not None:
+            weights = np.asarray(self.weights, dtype=float)
+            if (weights.shape != (len(self.models),) or not np.isfinite(weights).all()
+                    or (weights < 0).any() or weights.sum() <= 0):
+                raise ValueError("Invalid voting weights")
         for model in self.models.values():
             check_is_fitted(model)
             if model.n_features_in_ != features.shape[1]:
@@ -25,7 +31,7 @@ class SoftVoting(ClassifierMixin, BaseEstimator):
     def predict_proba(self, features):
         check_is_fitted(self)
         scores = [model.predict_proba(features) for model in self.models.values()]
-        return np.mean(scores, axis=0)
+        return np.average(scores, axis=0, weights=getattr(self, "weights", None))
 
     def predict(self, features):
         return self.classes_[self.predict_proba(features).argmax(axis=1)]
