@@ -34,3 +34,4 @@ Thumbs.db
 *.onnx
 *.pt
 *.log
+!/models/ensemble-v2.joblib
