@@ -5,8 +5,18 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class PredictionRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    text: str = Field(min_length=1, max_length=5000)
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid",
+        json_schema_extra={
+            "examples": [{"text": "Получите посылку, срочно пришлите код из SMS."}]
+        },
+    )
+    text: str = Field(
+        min_length=1,
+        max_length=5000,
+        description="Текст сообщения на русском или английском языке.",
+    )
 
 
 class Indicator(BaseModel):
@@ -40,3 +50,9 @@ class Explanation(BaseModel):
     contributions: list[Contribution]
     elapsed_ms: float
     model_version: str
+
+
+class ErrorResponse(BaseModel):
+    """Public error response returned by the local API."""
+
+    detail: str = Field(description="Причина отклонения запроса.")
