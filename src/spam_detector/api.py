@@ -13,7 +13,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 import joblib
 
-from src.spam_detector.contracts import Contribution, Explanation, Health, Prediction, PredictionRequest
+from src.spam_detector.contracts import (
+    Contribution, ErrorResponse, Explanation, Health, Prediction, PredictionRequest,
+)
 from src.spam_detector.rules import detect_indicators, detect_scenario
 
 
@@ -30,7 +32,11 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Spam Detector", lifespan=lifespan)
+app = FastAPI(
+    title="Spam Detector",
+    description="Локальная классификация сообщений и объяснение прогнозов модели.",
+    lifespan=lifespan,
+)
 logger = logging.getLogger("uvicorn.error")
 
 
@@ -62,7 +68,27 @@ async def invalid_input(request: Request, error: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": "Введите от 1 до 5000 символов."})
 
 
-@app.get("/health", response_model=Health)
+@app.get(
+    "/health",
+    response_model=Health,
+    summary="Проверить готовность сервиса",
+    description="Проверяет наличие загруженной модели и возвращает её версию.",
+    responses={
+        200: {
+            "description": "Сервис готов к обработке запросов.",
+            "content": {"application/json": {
+                "example": {"ready": True, "model_version": "ensemble-v2"}
+            }},
+        },
+        503: {
+            "model": Health,
+            "description": "Модель не загружена, сервис не готов.",
+            "content": {"application/json": {
+                "example": {"ready": False, "model_version": None}
+            }},
+        },
+    },
+)
 def health(request: Request, response: Response) -> Health:
     if request.app.state.model is None:
         response.status_code = 503
@@ -70,7 +96,47 @@ def health(request: Request, response: Response) -> Health:
     return Health(ready=True, model_version=MODEL_PATH.stem)
 
 
-@app.post("/predict", response_model=Prediction)
+@app.post(
+    "/predict",
+    response_model=Prediction,
+    summary="Классифицировать сообщение",
+    description=(
+        "Возвращает класс, оценку уверенности и вероятности трёх классов. "
+        "При уверенности ниже 0,60 результат отмечается как неопределённый."
+    ),
+    responses={
+        200: {
+            "description": "Прогноз сформирован.",
+            "content": {"application/json": {"example": {
+                "label": "scam",
+                "confidence": 0.80,
+                "probabilities": {"safe": 0.15, "scam": 0.80, "spam": 0.05},
+                "uncertain": False,
+                "scenario": "Доставка",
+                "indicators": [
+                    {"name": "Запрос кода", "fragment": "пришлите код"},
+                    {"name": "Срочность", "fragment": "срочно"},
+                ],
+                "model_version": "ensemble-v2",
+                "elapsed_ms": 30.0,
+            }}},
+        },
+        422: {
+            "model": ErrorResponse,
+            "description": "Некорректные входные данные.",
+            "content": {"application/json": {
+                "example": {"detail": "Введите от 1 до 5000 символов."}
+            }},
+        },
+        503: {
+            "model": ErrorResponse,
+            "description": "Модель не загружена.",
+            "content": {"application/json": {
+                "example": {"detail": "Модель не загружена."}
+            }},
+        },
+    },
+)
 def predict(payload: PredictionRequest, request: Request) -> Prediction:
     request.state.length = len(payload.text)
     model = request.app.state.model
@@ -93,7 +159,54 @@ def predict(payload: PredictionRequest, request: Request) -> Prediction:
     )
 
 
-@app.post("/explain", response_model=Explanation)
+@app.post(
+    "/explain",
+    response_model=Explanation,
+    summary="Объяснить прогноз",
+    description=(
+        "Возвращает локальные оценки влияния слов по методу LIME "
+        "для уверенного прогноза."
+    ),
+    responses={
+        200: {
+            "description": "Объяснение сформировано.",
+            "content": {"application/json": {"example": {
+                "label": "scam",
+                "contributions": [
+                    {"fragment": "срочно", "weight": 0.257},
+                    {"fragment": "код", "weight": 0.159},
+                ],
+                "elapsed_ms": 175.0,
+                "model_version": "ensemble-v2",
+            }}},
+        },
+        422: {
+            "model": ErrorResponse,
+            "description": "Некорректный ввод или невозможно объяснить прогноз.",
+            "content": {"application/json": {"examples": {
+                "invalid_input": {
+                    "summary": "Некорректные входные данные",
+                    "value": {"detail": "Введите от 1 до 5000 символов."},
+                },
+                "uncertain": {
+                    "summary": "Недостаточная уверенность",
+                    "value": {"detail": "Для объяснения нужен уверенный прогноз."},
+                },
+                "no_words": {
+                    "summary": "Отсутствие слов",
+                    "value": {"detail": "В сообщении нет слов для объяснения."},
+                },
+            }}},
+        },
+        503: {
+            "model": ErrorResponse,
+            "description": "Модель не загружена.",
+            "content": {"application/json": {
+                "example": {"detail": "Модель не загружена."}
+            }},
+        },
+    },
+)
 def explain(payload: PredictionRequest, request: Request) -> Explanation:
     from lime.lime_text import LimeTextExplainer
 
